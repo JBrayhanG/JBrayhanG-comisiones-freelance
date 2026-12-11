@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calculadoras de Comisiones y Pagos Online | JBrayhanG</title>
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2317292521938938"
+       crossorigin="anonymous"></script>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 0; background: #0b1120; color: #f8fafc; line-height: 1.6; }
+    .container { max-width: 960px; margin: 0 auto; padding: 32px 20px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 16px; margin: 24px 0; }
+    .card { background: #1e293b; padding: 20px; border-radius: 12px; border: 1px solid #334155; text-decoration: none; color: inherit; display: block; }
+    .card:hover { border-color: #10b981; }
+    .card h3 { margin: 0 0 8px; color: #10b981; }
+    .calc-box { background: #1e293b; padding: 24px; border-radius: 12px; border: 1px solid #334155; margin-bottom: 24px; }
+    input, select, button { width: 100%; padding: 10px; margin: 8px 0 16px; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: #fff; box-sizing: border-box; }
+    button { background: #10b981; color: #0b1120; font-weight: bold; cursor: pointer; border: none; }
+    .result { background: #0f172a; padding: 16px; border-radius: 8px; border-left: 4px solid #10b981; }
+    footer { border-top: 1px solid #334155; padding-top: 20px; margin-top: 40px; font-size: 0.9rem; color: #94a3b8; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+    footer a { color: #10b981; text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Calculadoras de Comisiones y Pagos Freelance</h1>
+      <p>Calcula comisiones exactas de PayPal, Stripe y transferencias en USD y EUR al instante.</p>
+    </header>
+
+    <section class="calc-box">
+      <h2>Calculadora Rápida PayPal / Stripe (USD & EUR)</h2>
+      <label>Monto a cobrar o enviar:</label>
+      <input type="number" id="monto" value="100" step="0.01">
+      <label>Plataforma:</label>
+      <select id="plataforma">
+        <option value="paypal_int">PayPal Internacional (5.4% + $0.30)</option>
+        <option value="paypal_us">PayPal Estándar EE.UU./UE (3.49% + $0.49)</option>
+        <option value="stripe">Stripe Estándar (2.9% + $0.30)</option>
+      </select>
+      <button onclick="calcular()">Calcular Neto y Bruto Necesario</button>
+      <div class="result" id="resultado">Ingresa un monto y presiona calcular.</div>
+    </section>
+
+    <div class="grid">
+      <!-- FIN_TARJETAS -->
+    </div>
+
+    <footer>
+      <span>Herramientas orientativas. Verifica las tarifas vigentes de cada procesador.</span>
+      <div>
+        <a href="https://jbrayhang.github.io/calculadoras-finanzas/privacidad.html">Privacidad</a> ·
+        <a href="https://jbrayhang.github.io/calculadoras-finanzas/terminos.html">Términos</a> ·
+        <a href="https://jbrayhang.github.io/calculadoras-finanzas/contacto.html">Contacto</a>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    function calcular() {
+      const m = parseFloat(document.getElementById('monto').value) || 0;
+      const p = document.getElementById('plataforma').value;
+      let pct = 0.054, fijo = 0.30;
+      if (p === 'paypal_us') { pct = 0.0349; fijo = 0.49; }
+      if (p === 'stripe') { pct = 0.029; fijo = 0.30; }
+
+      const comisionSiEnvian = (m * pct) + fijo;
+      const recibesNeto = Math.max(0, m - comisionSiEnvian);
+      const debesPedir = (m + fijo) / (1 - pct);
+
+      document.getElementById('resultado').innerHTML = `
+        <p><strong>Si te envían $${m.toFixed(2)}:</strong> Recibes <strong>$${recibesNeto.toFixed(2)}</strong> netos (comisión: $${comisionSiEnvian.toFixed(2)}).</p>
+        <p><strong>Si quieres recibir $${m.toFixed(2)} limpios:</strong> Debes facturar <strong>$${debesPedir.toFixed(2)}</strong>.</p>
+      `;
+    }
+    calcular();
+  </script>
+</body>
+</html>
