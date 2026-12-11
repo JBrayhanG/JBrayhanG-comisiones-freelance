@@ -3,76 +3,479 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Calculadoras de Comisiones y Pagos Online | JBrayhanG</title>
+  <title>Calculadora de Comisiones PayPal y Stripe (USD y EUR) | JBrayhanG</title>
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2317292521938938"
        crossorigin="anonymous"></script>
   <style>
-    body { font-family: system-ui, sans-serif; margin: 0; background: #0b1120; color: #f8fafc; line-height: 1.6; }
-    .container { max-width: 960px; margin: 0 auto; padding: 32px 20px; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 16px; margin: 24px 0; }
-    .card { background: #1e293b; padding: 20px; border-radius: 12px; border: 1px solid #334155; text-decoration: none; color: inherit; display: block; }
-    .card:hover { border-color: #10b981; }
-    .card h3 { margin: 0 0 8px; color: #10b981; }
-    .calc-box { background: #1e293b; padding: 24px; border-radius: 12px; border: 1px solid #334155; margin-bottom: 24px; }
-    input, select, button { width: 100%; padding: 10px; margin: 8px 0 16px; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: #fff; box-sizing: border-box; }
-    button { background: #10b981; color: #0b1120; font-weight: bold; cursor: pointer; border: none; }
-    .result { background: #0f172a; padding: 16px; border-radius: 8px; border-left: 4px solid #10b981; }
-    footer { border-top: 1px solid #334155; padding-top: 20px; margin-top: 40px; font-size: 0.9rem; color: #94a3b8; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
-    footer a { color: #10b981; text-decoration: none; }
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-alt: #f1f5f9;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --text-secondary: #475569;
+      --muted: #64748b;
+      --primary: #0f172a;
+      --accent: #0284c7;
+      --ok-bg: #ecfdf5;
+      --ok-text: #065f46;
+      --warn-bg: #fffbeb;
+      --warn-text: #92400e;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 10px 25px -5px rgba(15, 23, 42, 0.07);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    .container {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    .navbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .navbar-inner {
+      min-height: 66px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--text);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-mark {
+      width: 30px;
+      height: 30px;
+      border-radius: 7px;
+      background: var(--primary);
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.85rem;
+      font-weight: 800;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+      font-size: 0.92rem;
+    }
+
+    .nav-links a {
+      color: var(--text-secondary);
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    .nav-links a:hover { color: var(--accent); }
+
+    .hero {
+      padding: 44px 0 26px;
+    }
+
+    .breadcrumb {
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+
+    .breadcrumb a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    h1 {
+      margin: 0 0 10px;
+      font-size: clamp(1.75rem, 3.6vw, 2.35rem);
+      line-height: 1.18;
+      letter-spacing: -0.025em;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--text-secondary);
+      max-width: 66ch;
+      font-size: 1.02rem;
+    }
+
+    .calc-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px;
+      margin: 24px 0 36px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .panel-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding-bottom: 18px;
+      margin-bottom: 22px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .panel-head h2 {
+      margin: 0;
+      font-size: 1.2rem;
+    }
+
+    .live-badge {
+      font-size: 0.78rem;
+      font-weight: 600;
+      background: var(--ok-bg);
+      color: var(--ok-text);
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid #a7f3d0;
+    }
+
+    .controls-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: 9px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: var(--text);
+      font-size: 0.98rem;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.12);
+    }
+
+    .results-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 16px;
+    }
+
+    .result-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 20px;
+    }
+
+    .result-box.primary {
+      background: #f0f9ff;
+      border-color: #bae6fd;
+    }
+
+    .result-title {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+
+    .result-amount {
+      font-size: 1.65rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+
+    .result-detail {
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+
+    .info-section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px;
+      margin-bottom: 32px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .info-section h2 {
+      margin: 0 0 12px;
+      font-size: 1.12rem;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      background: var(--surface-alt);
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    td { color: var(--text-secondary); }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+      margin-bottom: 40px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      text-decoration: none;
+      color: inherit;
+      display: block;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .card h3 {
+      margin: 0 0 6px;
+      font-size: 1.05rem;
+      color: var(--text);
+    }
+
+    .card p {
+      margin: 0;
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+    }
+
+    footer {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 28px 0 36px;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .footer-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+
+    .footer-links {
+      display: flex;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+
+    .footer-links a {
+      color: var(--text-secondary);
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    .footer-links a:hover { color: var(--accent); }
+
+    .note {
+      margin-top: 14px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
   </style>
 </head>
 <body>
-  <div class="container">
-    <header>
-      <h1>Calculadoras de Comisiones y Pagos Freelance</h1>
-      <p>Calcula comisiones exactas de PayPal, Stripe y transferencias en USD y EUR al instante.</p>
-    </header>
+  <header class="navbar">
+    <div class="container navbar-inner">
+      <a class="brand" href="https://jbrayhang.github.io/">
+        <span class="brand-mark">JB</span>
+        <span>JBrayhanG · Comisiones</span>
+      </a>
+      <nav class="nav-links" aria-label="Navegación">
+        <a href="https://jbrayhang.github.io/">Inicio</a>
+        <a href="https://JBrayhanG.github.io/calculadoras-finanzas/">Finanzas</a>
+        <a href="https://jbrayhang.github.io/conversores-rapidos/">Conversores</a>
+        <a href="https://jbrayhang.github.io/calculadoras-finanzas/contacto.html">Contacto</a>
+      </nav>
+    </div>
+  </header>
 
-    <section class="calc-box">
-      <h2>Calculadora Rápida PayPal / Stripe (USD & EUR)</h2>
-      <label>Monto a cobrar o enviar:</label>
-      <input type="number" id="monto" value="100" step="0.01">
-      <label>Plataforma:</label>
-      <select id="plataforma">
-        <option value="paypal_int">PayPal Internacional (5.4% + $0.30)</option>
-        <option value="paypal_us">PayPal Estándar EE.UU./UE (3.49% + $0.49)</option>
-        <option value="stripe">Stripe Estándar (2.9% + $0.30)</option>
-      </select>
-      <button onclick="calcular()">Calcular Neto y Bruto Necesario</button>
-      <div class="result" id="resultado">Ingresa un monto y presiona calcular.</div>
+  <main class="container">
+    <section class="hero">
+      <div class="breadcrumb"><a href="https://jbrayhang.github.io/">Inicio</a> / Comisiones y Pagos Freelance</div>
+      <h1>Calculadora de Comisiones y Facturación Neta</h1>
+      <p class="subtitle">
+        Estima al instante cuánto recibes neto tras la tarifa del procesador de pago o cuánto debes facturar para recibir un monto limpio.
+      </p>
+    </section>
+
+    <section class="calc-panel" aria-label="Simulador de comisiones">
+      <div class="panel-head">
+        <h2>Simulador de Pasarela de Pago</h2>
+        <span class="live-badge">Actualización instantánea</span>
+      </div>
+
+      <div class="controls-grid">
+        <div>
+          <label for="monto">Monto base</label>
+          <input type="number" id="monto" value="100" min="0" step="0.01" oninput="calcular()">
+        </div>
+        <div>
+          <label for="divisa">Divisa</label>
+          <select id="divisa" onchange="calcular()">
+            <option value="$">USD ($)</option>
+            <option value="€">EUR (€)</option>
+          </select>
+        </div>
+        <div>
+          <label for="plataforma">Esquema de comisión</label>
+          <select id="plataforma" onchange="calcular()">
+            <option value="paypal_int">PayPal Internacional (5.4% + 0.30)</option>
+            <option value="paypal_us">PayPal Estándar EE.UU. / UE (3.49% + 0.49)</option>
+            <option value="stripe">Stripe Estándar (2.9% + 0.30)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="results-grid">
+        <div class="result-box">
+          <div class="result-title">Si te envían el monto base, recibes</div>
+          <div class="result-amount" id="netoVal">$94.30</div>
+          <div class="result-detail" id="netoDetail">Comisión retenida: $5.70</div>
+        </div>
+
+        <div class="result-box primary">
+          <div class="result-title">Para recibir el monto limpio, factura</div>
+          <div class="result-amount" id="brutoVal">$106.03</div>
+          <div class="result-detail" id="brutoDetail">Incluye $6.03 para cubrir la comisión</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="info-section" aria-label="Referencia de tarifas">
+      <h2>Tarifas de referencia utilizadas en el cálculo</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Modalidad</th>
+            <th>Porcentaje</th>
+            <th>Cargo fijo</th>
+            <th>Uso habitual</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>PayPal Internacional</td>
+            <td>5.40%</td>
+            <td>0.30</td>
+            <td>Cobros transfronterizos habituales en Latinoamérica</td>
+          </tr>
+          <tr>
+            <td>PayPal Estándar EE.UU. / UE</td>
+            <td>3.49%</td>
+            <td>0.49</td>
+            <td>Transacciones comerciales domésticas</td>
+          </tr>
+          <tr>
+            <td>Stripe Estándar</td>
+            <td>2.90%</td>
+            <td>0.30</td>
+            <td>Cobros con tarjeta en plataformas y checkout web</td>
+          </tr>
+        </tbody>
+      </table>
     </section>
 
     <div class="grid">
       <!-- FIN_TARJETAS -->
     </div>
+  </main>
 
-    <footer>
-      <span>Herramientas orientativas. Verifica las tarifas vigentes de cada procesador.</span>
-      <div>
-        <a href="https://jbrayhang.github.io/calculadoras-finanzas/privacidad.html">Privacidad</a> ·
-        <a href="https://jbrayhang.github.io/calculadoras-finanzas/terminos.html">Términos</a> ·
-        <a href="https://jbrayhang.github.io/calculadoras-finanzas/contacto.html">Contacto</a>
+  <footer>
+    <div class="container">
+      <div class="footer-row">
+        <span>© 2026 JBrayhanG · brayhangonzalez26@gmail.com</span>
+        <div class="footer-links">
+          <a href="https://jbrayhang.github.io/calculadoras-finanzas/privacidad.html">Política de Privacidad</a>
+          <a href="https://jbrayhang.github.io/calculadoras-finanzas/terminos.html">Términos de Uso</a>
+          <a href="https://jbrayhang.github.io/calculadoras-finanzas/contacto.html">Contacto</a>
+        </div>
       </div>
-    </footer>
-  </div>
+      <p class="note">
+        Cálculo orientativo. Las tarifas finales pueden variar según país de emisión de la tarjeta, conversión de divisa y condiciones vigentes de cada proveedor.
+      </p>
+    </div>
+  </footer>
 
   <script>
     function calcular() {
-      const m = parseFloat(document.getElementById('monto').value) || 0;
-      const p = document.getElementById('plataforma').value;
+      const m = Math.max(0, parseFloat(document.getElementById("monto").value) || 0);
+      const sym = document.getElementById("divisa").value;
+      const p = document.getElementById("plataforma").value;
+
       let pct = 0.054, fijo = 0.30;
-      if (p === 'paypal_us') { pct = 0.0349; fijo = 0.49; }
-      if (p === 'stripe') { pct = 0.029; fijo = 0.30; }
+      if (p === "paypal_us") { pct = 0.0349; fijo = 0.49; }
+      if (p === "stripe") { pct = 0.029; fijo = 0.30; }
 
-      const comisionSiEnvian = (m * pct) + fijo;
+      const comisionSiEnvian = m > 0 ? (m * pct) + fijo : 0;
       const recibesNeto = Math.max(0, m - comisionSiEnvian);
-      const debesPedir = (m + fijo) / (1 - pct);
+      const debesPedir = m > 0 ? (m + fijo) / (1 - pct) : 0;
+      const comisionExtra = Math.max(0, debesPedir - m);
 
-      document.getElementById('resultado').innerHTML = `
-        <p><strong>Si te envían $${m.toFixed(2)}:</strong> Recibes <strong>$${recibesNeto.toFixed(2)}</strong> netos (comisión: $${comisionSiEnvian.toFixed(2)}).</p>
-        <p><strong>Si quieres recibir $${m.toFixed(2)} limpios:</strong> Debes facturar <strong>$${debesPedir.toFixed(2)}</strong>.</p>
-      `;
+      document.getElementById("netoVal").textContent = `${sym}${recibesNeto.toFixed(2)}`;
+      document.getElementById("netoDetail").textContent = `Comisión retenida: ${sym}${comisionSiEnvian.toFixed(2)}`;
+
+      document.getElementById("brutoVal").textContent = `${sym}${debesPedir.toFixed(2)}`;
+      document.getElementById("brutoDetail").textContent = `Incluye ${sym}${comisionExtra.toFixed(2)} para cubrir la comisión`;
     }
+
     calcular();
   </script>
 </body>
